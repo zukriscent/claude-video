@@ -1,0 +1,27 @@
+{
+  "name": "claude-video",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zukriscent/claude-video.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/zukriscent/claude-video/issues"
+  },
+  "homepage": "https://github.com/zukriscent/claude-video#readme",
+  "dependencies": {
+    "@remotion/cli": "^4.0.547",
+    "hyperframes": "^0.9.106",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.547"
+  }
+}
