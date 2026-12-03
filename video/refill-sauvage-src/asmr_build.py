@@ -37,6 +37,9 @@ caps = [
     # order info during unboxing
     ("ORDER REFILL 300ML", S("asmr_wrap") + 0.3, EN("asmr_pouch"), INTER_B, 42, 300, "lux3"),
     ("018-287 2988", S("asmr_wrap") + 0.6, EN("asmr_pouch"), SERIF, 96, 360, "lux4"),
+    # decant order info while the bottle is refilling
+    ("ORDER DECANT 5ML / 10ML", S("asmr_flow") + 0.3, EN("asmr_mic_fill"), INTER_B, 42, 300, "lux3"),
+    ("018-287 2988", S("asmr_flow") + 0.6, EN("asmr_mic_fill"), SERIF, 96, 360, "lux4"),
     ("ZZ SCENT", end_card + 0.3, total, BOLD, 130, 790, "title"),
     ("Refill & Decant Perfume", end_card + 0.6, total, SEMI, 56, 950, "sub"),
     ("DM untuk order", end_card + 0.9, total, BOLD, 58, 1075, "pill"),
