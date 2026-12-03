@@ -31,9 +31,9 @@ FULL = 157.8 - 148.5
 TITLE_END = EN("hook")
 
 caps = [
-    ("D\u2009I\u2009O\u2009R", 0.15, TITLE_END, SERIF, 150, 250, "lux4"),
-    ("Sauvage EDP", 0.45, TITLE_END, SERIF_R, 84, 430, "lux3"),
-    ("REFILL  300ML", 0.75, TITLE_END, INTER_B, 42, 575, "lux3"),
+    ("D\u2009I\u2009O\u2009R", -0.3, TITLE_END, SERIF, 150, 250, "lux4"),
+    ("Sauvage EDP", -0.3, TITLE_END, SERIF_R, 84, 430, "lux3"),
+    ("REFILL  300ML", -0.3, TITLE_END, INTER_B, 42, 575, "lux3"),
     # order info during unboxing
     ("ORDER REFILL 300ML", S("asmr_wrap") + 0.3, EN("asmr_pouch"), INTER_B, 42, 300, "lux3"),
     ("018-287 2988", S("asmr_wrap") + 0.6, EN("asmr_pouch"), SERIF, 96, 360, "lux4"),
@@ -52,10 +52,10 @@ def alpha(a, b, f=0.25):
 
 n = len(meta)
 parts = ["".join(f"[{i}:v][{i}:a]" for i in range(n)) + f"concat=n={n}:v=1:a=1[v0][a0]",
-         f"[{n}:v]format=rgba,fade=t=in:st=0:d=0.4:alpha=1,fade=t=out:st={TITLE_END-0.4:.3f}:d=0.4:alpha=1[g]",
+         f"[{n}:v]format=rgba,fade=t=out:st={TITLE_END-0.4:.3f}:d=0.4:alpha=1[g]",
          f"[v0][g]overlay=0:0:enable='lte(t,{TITLE_END:.3f})'[vg]",
-         f"[vg]drawbox=x=(iw-266)/2:y=542:w=266:h=8:color=black:t=fill:enable='between(t,0.75,{TITLE_END-0.25:.3f})',"
-         f"drawbox=x=(iw-260)/2:y=545:w=260:h=3:color=white:t=fill:enable='between(t,0.75,{TITLE_END-0.25:.3f})',"
+         f"[vg]drawbox=x=(iw-266)/2:y=542:w=266:h=8:color=black:t=fill:enable='between(t,0,{TITLE_END-0.25:.3f})',"
+         f"drawbox=x=(iw-260)/2:y=545:w=260:h=3:color=white:t=fill:enable='between(t,0,{TITLE_END-0.25:.3f})',"
          f"drawbox=x=0:y=0:w=iw:h=ih:color=black@0.5:t=fill:enable='gte(t,{end_card+0.1:.3f})'[v1]"]
 cur = "v1"
 for i, (text, a, b, font, size, y, style) in enumerate(caps):
@@ -73,7 +73,7 @@ for i, (text, a, b, font, size, y, style) in enumerate(caps):
         st = "fontcolor=white:shadowcolor=black@0.85:shadowx=3:shadowy=4:borderw=3:bordercolor=black@0.7"
     parts.append(f"[{cur}]drawtext={common}:{st}[t{i}]")
     cur = f"t{i}"
-parts.append(f"[{cur}]fade=t=in:st=0:d=0.3,fade=t=out:st={total-0.6:.3f}:d=0.6,format=yuv420p[vout]")
+parts.append(f"[{cur}]fade=t=out:st={total-0.6:.3f}:d=0.6,format=yuv420p[vout]")
 # ASMR audio: cut rumble, light denoise, tame thuds, lift quiet detail
 parts.append("[a0]highpass=f=90,lowpass=f=16000,afftdn=nr=8:nf=-62,"
              "acompressor=threshold=-34dB:ratio=3:attack=4:release=120:makeup=1,"
@@ -100,8 +100,8 @@ I = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", r)[-1])
 gain = -16.0 - I
 print(f"measured {I:.1f} LUFS -> gain {gain:+.1f} dB")
 subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", TMPM, "-map", "0:v", "-map", "0:a",
-                "-c:v", "copy", "-af", f"volume={gain:.2f}dB,alimiter=limit=0.72:attack=1:release=50:level=false",
-                "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUT], check=True)
+                "-c:v", "copy", "-af", f"volume={gain:.2f}dB,alimiter=limit=0.8:attack=0.5:release=50:level=false",
+                "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", OUT], check=True)
 r = subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-i", OUT, "-map", "0:a", "-af", "ebur128=peak=true",
                     "-f", "null", "-"], capture_output=True, text=True).stderr
 print("final", re.findall(r"I:\s+(-?[\d.]+) LUFS", r)[-1], "LUFS, peak", re.findall(r"Peak:\s+(-?[\d.]+) dBFS", r)[-1])
