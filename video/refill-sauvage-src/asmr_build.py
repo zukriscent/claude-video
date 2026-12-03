@@ -27,11 +27,13 @@ GRAD = os.path.join(E, "grad_top.png")
 end_card = S("end") + 3.0
 # liquid sound stops at ~157.8s in the source; mic segment starts at 148.5s
 FULL = 157.8 - 148.5
+# title shows over the spray opener + the first hand-held shot
+TITLE_END = EN("hook")
 
 caps = [
-    ("D\u2009I\u2009O\u2009R", 0.15, EN("box"), SERIF, 150, 250, "lux4"),
-    ("Sauvage EDP", 0.45, EN("box"), SERIF_R, 84, 430, "lux3"),
-    ("REFILL  300ML", 0.75, EN("box"), INTER_B, 42, 575, "lux3"),
+    ("D\u2009I\u2009O\u2009R", 0.15, TITLE_END, SERIF, 150, 250, "lux4"),
+    ("Sauvage EDP", 0.45, TITLE_END, SERIF_R, 84, 430, "lux3"),
+    ("REFILL  300ML", 0.75, TITLE_END, INTER_B, 42, 575, "lux3"),
     ("ZZ SCENT", end_card + 0.3, total, BOLD, 130, 790, "title"),
     ("Refill & Decant Perfume", end_card + 0.6, total, SEMI, 56, 950, "sub"),
     ("DM untuk order", end_card + 0.9, total, BOLD, 58, 1075, "pill"),
@@ -44,10 +46,10 @@ def alpha(a, b, f=0.25):
 
 n = len(meta)
 parts = ["".join(f"[{i}:v][{i}:a]" for i in range(n)) + f"concat=n={n}:v=1:a=1[v0][a0]",
-         f"[{n}:v]format=rgba,fade=t=in:st=0:d=0.4:alpha=1,fade=t=out:st={EN('box')-0.4:.3f}:d=0.4:alpha=1[g]",
-         f"[v0][g]overlay=0:0:enable='lte(t,{EN('box'):.3f})'[vg]",
-         f"[vg]drawbox=x=(iw-266)/2:y=542:w=266:h=8:color=black:t=fill:enable='between(t,0.75,{EN('box')-0.25:.3f})',"
-         f"drawbox=x=(iw-260)/2:y=545:w=260:h=3:color=white:t=fill:enable='between(t,0.75,{EN('box')-0.25:.3f})',"
+         f"[{n}:v]format=rgba,fade=t=in:st=0:d=0.4:alpha=1,fade=t=out:st={TITLE_END-0.4:.3f}:d=0.4:alpha=1[g]",
+         f"[v0][g]overlay=0:0:enable='lte(t,{TITLE_END:.3f})'[vg]",
+         f"[vg]drawbox=x=(iw-266)/2:y=542:w=266:h=8:color=black:t=fill:enable='between(t,0.75,{TITLE_END-0.25:.3f})',"
+         f"drawbox=x=(iw-260)/2:y=545:w=260:h=3:color=white:t=fill:enable='between(t,0.75,{TITLE_END-0.25:.3f})',"
          f"drawbox=x=0:y=0:w=iw:h=ih:color=black@0.5:t=fill:enable='gte(t,{end_card+0.1:.3f})'[v1]"]
 cur = "v1"
 for i, (text, a, b, font, size, y, style) in enumerate(caps):

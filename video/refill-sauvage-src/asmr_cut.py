@@ -10,6 +10,8 @@ os.makedirs(OUT, exist_ok=True)
 
 # (start, end, speed, asmr_audio, label[, extra_audio_filter])
 SEGS = [
+    # opener: spray mist shot (same moment is also used near the end)
+    (191.6, 194.0, 1.0, True, "spray_hook"),
     (0.0, 2.3, 1.0, True, "hook"),
     (4.0, 8.5, 2.0, False, "box"),
     (14.8, 21.0, 1.0, True, "asmr_wrap"),
