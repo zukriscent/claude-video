@@ -1,5 +1,5 @@
 #!/bin/bash
-# Cut segments from the 4K HLG source, convert to SDR 1080x1920, apply speed.
+# Cut segments from the 4K HLG source, tonemap to SDR (hable), soft premium grade, 1080x1920, apply speed.
 set -e
 SRC=/tmp/claude-0/-home-user-claude-video/f495e2aa-81ab-59c9-b06e-ea4b3be73451/scratchpad/img4956/IMG_4956.MOV
 OUT=/tmp/claude-0/-home-user-claude-video/f495e2aa-81ab-59c9-b06e-ea4b3be73451/scratchpad/edit/seg
@@ -24,7 +24,7 @@ echo "$SEGS" | while read n s e sp; do
   [ -z "$n" ] && continue
   d=$(echo "$e - $s" | bc)
   ffmpeg -nostdin -v error -y -ss "$s" -t "$d" -i "$SRC" -an \
-    -vf "zscale=tin=arib-std-b67:min=bt2020nc:pin=bt2020:t=bt709:m=bt709:p=bt709:npl=203,format=yuv420p,scale=1080:1920:flags=lanczos,setpts=(PTS-STARTPTS)/$sp,fps=30" \
+    -vf "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,eq=saturation=0.85:contrast=1.08:brightness=-0.015,curves=all='0/0 0.2/0.16 0.5/0.49 0.8/0.83 1/0.97',colorbalance=rs=-0.01:bs=0.025:rh=0.03:gh=0.01:bh=-0.03,scale=1080:1920:flags=lanczos,vignette=PI/5,setpts=(PTS-STARTPTS)/$sp,fps=30" \
     -c:v libx264 -preset fast -crf 17 -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 \
     "$OUT/$n.mp4"
   echo "$n $(ffprobe -v error -show_entries format=duration -of csv=p=0 $OUT/$n.mp4)"

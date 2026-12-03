@@ -2,7 +2,7 @@
 import os, subprocess, sys
 
 E = os.path.dirname(os.path.abspath(__file__))
-SEG = os.path.join(E, "seg")
+SEG = os.environ.get("SEG_DIR", os.path.join(E, "seg"))
 TXT = os.path.join(E, "txt")
 os.makedirs(TXT, exist_ok=True)
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(E, "out.mp4")
