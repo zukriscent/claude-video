@@ -20,6 +20,8 @@ EN = lambda l: starts[l][1]
 BOLD = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
 SEMI = "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"
 end_card = S("end") + 3.0
+# liquid sound stops at ~157.8s in the source; mic segment starts at 148.5s
+FULL = 157.8 - 148.5
 
 caps = [
     ("REFILL SAUVAGE DIOR", 0.15, EN("box"), BOLD, 74, 330, "title"),
@@ -27,12 +29,10 @@ caps = [
     ("Pakai earphone untuk ASMR", 0.9, EN("box"), SEMI, 38, 500, "sub"),
     ("Unboxing refill 300ml", S("asmr_wrap"), EN("asmr_pouch"), BOLD, 64, 340, "cap"),
     ("Botol refill 300ml", S("refill_bottle"), EN("refill_bottle"), BOLD, 64, 340, "cap"),
-    ("Buka spray botol", S("asmr_open_spray"), EN("prep_fast"), BOLD, 64, 340, "cap"),
-    ("Pasang refill atas botol", S("asmr_attach"), EN("attach_fast"), BOLD, 64, 340, "cap"),
-    ("Refill mengalir...", S("asmr_flow"), EN("asmr_flow"), BOLD, 64, 340, "cap"),
-    ("Refill terus dari botol", S("hero"), EN("hero"), BOLD, 64, 340, "cap"),
+    ("Pasang refill atas botol", S("asmr_attach"), EN("asmr_flow"), BOLD, 64, 340, "cap"),
     ("Tunggu sampai penuh...", S("fill_timelapse"), EN("fill_timelapse"), BOLD, 64, 340, "cap"),
-    ("(dipercepatkan 10x)", S("fill_timelapse") + 0.2, EN("fill_timelapse"), SEMI, 38, 430, "sub"),
+    ("Dengar bunyi refill masuk...", S("asmr_mic_fill"), S("asmr_mic_fill") + FULL, BOLD, 64, 340, "cap"),
+    ("Penuh!", S("asmr_mic_fill") + FULL, EN("asmr_mic_fill"), BOLD, 72, 340, "cap"),
     ("Siap! Tanggalkan refill", S("asmr_detach"), EN("detach_fast"), BOLD, 64, 340, "cap"),
     ("Pasang semula spray", S("asmr_sprayer"), EN("sprayer_fast"), BOLD, 64, 340, "cap"),
     ("Test spray", S("asmr_spray"), EN("asmr_spray"), BOLD, 64, 340, "cap"),
@@ -75,7 +75,7 @@ open(script, "w").write(";\n".join(parts))
 
 cmd = ["ffmpeg", "-nostdin", "-v", "error", "-y"]
 for m in meta:
-    cmd += ["-i", os.path.join(SEG, f"{m['n']:02d}.mov")]
+    cmd += ["-i", os.path.join(SEG, m["file"])]
 cmd += ["-filter_complex_script", script, "-map", "[vout]", "-map", "[aout]",
         "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-profile:v", "high", "-r", "30",
         "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
