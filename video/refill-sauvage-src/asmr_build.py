@@ -24,19 +24,7 @@ end_card = S("end") + 3.0
 FULL = 157.8 - 148.5
 
 caps = [
-    ("REFILL SAUVAGE DIOR", 0.15, EN("box"), BOLD, 74, 330, "title"),
-    ("Eau de Parfum  •  Refill 300ml", 0.45, EN("box"), SEMI, 44, 430, "sub"),
-    ("Pakai earphone untuk ASMR", 0.9, EN("box"), SEMI, 38, 500, "sub"),
-    ("Unboxing refill 300ml", S("asmr_wrap"), EN("asmr_pouch"), BOLD, 64, 340, "cap"),
-    ("Botol refill 300ml", S("refill_bottle"), EN("refill_bottle"), BOLD, 64, 340, "cap"),
-    ("Pasang refill atas botol", S("asmr_attach"), EN("asmr_flow"), BOLD, 64, 340, "cap"),
-    ("Tunggu sampai penuh...", S("fill_timelapse"), EN("fill_timelapse"), BOLD, 64, 340, "cap"),
-    ("Dengar bunyi refill masuk...", S("asmr_mic_fill"), S("asmr_mic_fill") + FULL, BOLD, 64, 340, "cap"),
-    ("Penuh!", S("asmr_mic_fill") + FULL, EN("asmr_mic_fill"), BOLD, 72, 340, "cap"),
-    ("Siap! Tanggalkan refill", S("asmr_detach"), EN("detach_fast"), BOLD, 64, 340, "cap"),
-    ("Pasang semula spray", S("asmr_sprayer"), EN("sprayer_fast"), BOLD, 64, 340, "cap"),
-    ("Test spray", S("asmr_spray"), EN("asmr_spray"), BOLD, 64, 340, "cap"),
-    ("Penuh macam baru", S("end"), end_card, BOLD, 64, 340, "cap"),
+    ("REFILL DIOR SAUVAGE EDP 300ML", 0.15, EN("box"), BOLD, 58, 340, "title"),
     ("ZZ SCENT", end_card + 0.3, total, BOLD, 130, 790, "title"),
     ("Refill & Decant Perfume", end_card + 0.6, total, SEMI, 56, 950, "sub"),
     ("DM untuk order", end_card + 0.9, total, BOLD, 58, 1075, "pill"),
