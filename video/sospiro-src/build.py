@@ -1,50 +1,69 @@
 #!/usr/bin/env python3
-"""ZZ Scent - Sospiro Vibrato: unbox -> decant -> pack.
-Edit ikut RESEPI rujukan (video/rujukan-baru/RESEPI.md):
-jump cut laju, ASMR asli tanpa muzik, warm + kontras + tajam, 1080x1920 30fps.
+"""ZZ Scent - Sospiro Vibrato: unbox -> decant -> pack (75s).
+Gaya ikut RESEPI rujukan (video/rujukan-baru/RESEPI.md) + gaya biasa ZZ Scent:
+tajuk serif pada frame pertama, info order masa decant, end card. TIADA HARGA.
 
 Usage: build.py RAW_DIR OUT_DIR
 RAW_DIR mesti ada raw1_164118.mp4 raw2_164333.mp4 raw3_164557.mp4 raw4_164624.mp4
 (footage asal 4K dari Google Drive, 5 Dis 2026).
 """
-import subprocess, sys, os
+import os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
+from PIL import Image
 
 RAW, OUT = sys.argv[1], sys.argv[2]
 SEG = os.path.join(OUT, "seg")
+TXT = os.path.join(OUT, "txt")
 os.makedirs(SEG, exist_ok=True)
+os.makedirs(TXT, exist_ok=True)
+HERE = os.path.dirname(os.path.abspath(__file__))
+FONTS = os.path.join(os.path.dirname(HERE), "fonts")
+SERIF = os.path.join(FONTS, "BodoniModa-700.ttf")
+SERIF_R = os.path.join(FONTS, "BodoniModa-600.ttf")
+INTER_B = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
+BOLD = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
+SEMI = "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"
+TARGET = 75.0
+PHONE = "018-287 2988"
 
 SRC = {1: "raw1_164118.mp4", 2: "raw2_164333.mp4", 3: "raw3_164557.mp4", 4: "raw4_164624.mp4"}
 
-# (sumber, mula, durasi, nota)
+# (label, sumber, mula, durasi, flags)
+# "blur" = shot yang nampak label AWB J&T pelanggan (bawah kiri) -> wajib blur.
+# Jangan guna raw4 58-60s (close-up label AWB).
 CUTS = [
     # --- unboxing ---
-    (1, 0.3, 1.4, "hook: kotak Sospiro depan kamera"),
-    (1, 5.0, 1.6, "koyak plastik"),
-    (1, 21.0, 1.6, "tarik plastik"),
-    (1, 24.0, 1.8, "angkat kotak, plastik jatuh"),
-    (1, 81.0, 1.6, "kotak dalam, corak SOSPIRO"),
-    (1, 86.0, 2.2, "angkat penutup, bottle keluar"),
-    (1, 93.0, 1.5, "bottle dalam tangan"),
-    (1, 104.6, 2.0, "hero bottle close"),
-    (1, 112.5, 1.8, "bottle atas kotak"),
+    ("hook",       1, 0.0, 3.5, ""),     # kotak depan kamera + TAJUK
+    ("tear1",      1, 5.0, 3.0, ""),     # koyak plastik
+    ("tear2",      1, 9.0, 2.0, ""),
+    ("peel",       1, 13.0, 2.5, ""),
+    ("pull",       1, 21.0, 2.0, ""),
+    ("drop",       1, 24.0, 2.0, ""),    # plastik jatuh
+    ("clean",      1, 26.5, 2.5, ""),    # kotak bersih
+    ("boxclose",   1, 58.0, 2.5, ""),
+    ("inner",      1, 80.5, 2.5, ""),    # kotak dalam corak SOSPIRO
+    ("reveal",     1, 85.5, 3.5, ""),    # angkat penutup, bottle muncul
+    ("cap",        1, 90.0, 2.0, ""),
+    ("hand",       1, 93.0, 3.0, ""),
+    ("hero",       1, 104.0, 3.5, ""),   # hero bottle close
+    ("onbox",      1, 112.0, 3.0, ""),
     # --- decant ---
-    (2, 6.0, 1.5, "syringe masuk bottle"),
-    (2, 9.0, 1.5, "sedut perfume"),
-    (2, 20.0, 1.8, "syringe ke vial"),
-    (2, 23.0, 1.8, "tekan, perfume masuk vial"),
-    (2, 39.0, 1.4, "pasang cap vial"),
-    (2, 44.0, 1.6, "vial siap"),
-    (3, 3.0, 1.8, "label ZZ Scent pada vial"),
-    (3, 10.0, 1.4, "vial berdiri depan logo"),
-    # --- packing (elak 58-60s: label AWB pelanggan) ---
-    (4, 1.5, 1.4, "vial masuk sarung"),
-    (4, 15.0, 1.5, "masuk bubble mailer"),
-    (4, 23.0, 1.4, "masuk kotak"),
-    (4, 31.5, 1.5, "kotak tutup"),
-    (4, 42.0, 1.4, "masuk polymailer"),
-    (4, 47.0, 1.5, "seal"),
-    (4, 61.0, 1.7, "penutup: bottle + kotak + logo"),
+    ("syr_in",     2, 5.5, 2.5, ""),
+    ("draw",       2, 8.5, 3.0, ""),
+    ("to_vial",    2, 19.5, 3.0, ""),
+    ("fill",       2, 22.5, 3.5, ""),    # perfume masuk vial
+    ("vcap",       2, 38.5, 2.0, ""),
+    ("vdone",      2, 43.5, 2.5, ""),
+    ("label",      3, 2.5, 3.0, "blur"), # label ZZ Scent pada vial
+    ("stand",      3, 9.5, 2.5, "blur"),
+    # --- packing ---
+    ("sleeve",     4, 1.0, 2.5, "blur"),
+    ("bubble",     4, 14.5, 2.5, "blur"),
+    ("bubble2",    4, 19.5, 2.0, "blur"),
+    ("boxshut",    4, 31.0, 2.0, "blur"),
+    ("poly",       4, 42.0, 2.0, "blur"),
+    ("seal",       4, 47.0, 2.0, "blur"),
+    ("end",        4, 61.0, 1.75, ""),   # bottle + kotak + logo (end card)
 ]
 
 GRADE = (
@@ -53,16 +72,23 @@ GRADE = (
     "colorbalance=rm=0.03:bm=-0.03:rh=0.02:bh=-0.02,"
     "unsharp=5:5:0.6:5:5:0.0"
 )
+# Kawasan label AWB J&T (nama/alamat/telefon pelanggan) di bawah kiri frame.
+AWB_BOX = (0, 1340, 660, 580)  # x, y, w, h dalam 1080x1920
 
 
 def cut(i_c):
-    i, (src, ss, dur, _) = i_c
-    out = os.path.join(SEG, f"{i:02d}.mov")
+    i, (label, src, ss, dur, flags) = i_c
+    out = os.path.join(SEG, f"{i:02d}_{label}.mov")
+    vf = GRADE
+    if "blur" in flags:
+        x, y, w, h = AWB_BOX
+        vf = (f"{GRADE},split[a][b];[b]crop={w}:{h}:{x}:{y},"
+              f"scale=iw/16:ih/16,boxblur=6:3,scale={w}:{h}[m];[a][m]overlay={x}:{y}")
     fade = f"afade=t=in:d=0.02,afade=t=out:st={dur-0.03:.3f}:d=0.03"
     subprocess.run([
-        "ffmpeg", "-v", "error", "-y", "-ss", f"{ss}", "-t", f"{dur}",
+        "ffmpeg", "-nostdin", "-v", "error", "-y", "-ss", f"{ss}", "-t", f"{dur}",
         "-i", os.path.join(RAW, SRC[src]),
-        "-vf", GRADE, "-af", f"aresample=48000,{fade}",
+        "-vf", vf, "-af", f"aresample=48000,{fade}",
         "-c:v", "libx264", "-preset", "fast", "-crf", "14", "-pix_fmt", "yuv420p",
         "-c:a", "pcm_s16le", "-ac", "2", out,
     ], check=True)
@@ -72,21 +98,103 @@ def cut(i_c):
 with ThreadPoolExecutor(4) as ex:
     segs = list(ex.map(cut, enumerate(CUTS)))
 
-lst = os.path.join(OUT, "list.txt")
-with open(lst, "w") as f:
-    f.writelines(f"file '{s}'\n" for s in segs)
+# timeline
+starts, t = {}, 0.0
+for label, _, _, dur, _ in CUTS:
+    starts[label] = (t, t + dur)
+    t += dur
+cut_total = t
+pad = max(0.0, TARGET - cut_total)  # freeze frame akhir untuk cukupkan 75s
+total = cut_total + pad
+S = lambda l: starts[l][0]
+EN = lambda l: starts[l][1]
+TITLE_END = EN("hook")
+END_CARD = S("end") - 0.2
 
-# Audio: buang bass/dengung, kurangkan noise latar, naikkan bunyi ASMR, loudness ~-15 LUFS
-AUDIO = (
-    "highpass=f=180,lowpass=f=16000,afftdn=nr=14:nf=-35,"
-    "acompressor=threshold=-28dB:ratio=3:attack=5:release=80,"
-    "loudnorm=I=-15:TP=-1.5:LRA=9"
-)
-final = os.path.join(OUT, "zzscent-sospiro-unbox-decant-pack.mp4")
-subprocess.run([
-    "ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst,
-    "-af", AUDIO, "-c:v", "libx264", "-preset", "slow", "-crf", "18",
-    "-pix_fmt", "yuv420p", "-movflags", "+faststart",
-    "-c:a", "aac", "-b:a", "192k", "-ar", "48000", final,
-], check=True)
-print(final)
+# gradient gelap atas untuk tajuk
+grad = os.path.join(OUT, "grad_top.png")
+g = Image.new("RGBA", (1080, 900))
+for yy in range(900):
+    a = int(200 * (1 - yy / 900) ** 1.6)
+    for xx in range(1080):
+        g.putpixel((xx, yy), (0, 0, 0, a))
+g.save(grad)
+
+caps = [
+    ("S\u2009O\u2009S\u2009P\u2009I\u2009R\u2009O", -0.3, TITLE_END, SERIF, 140, 250, "lux4"),
+    ("Vibrato", -0.3, TITLE_END, SERIF_R, 96, 425, "lux3"),
+    ("EAU DE PARFUM", -0.3, TITLE_END, INTER_B, 42, 585, "lux3"),
+    # info order masa decant (tiada harga)
+    ("ORDER DECANT 5ML / 10ML", S("syr_in") + 0.3, EN("fill"), INTER_B, 42, 300, "lux3"),
+    (PHONE, S("syr_in") + 0.6, EN("fill"), SERIF, 96, 360, "lux4"),
+    # end card
+    ("ZZ SCENT", END_CARD + 0.3, total, BOLD, 130, 790, "title"),
+    ("Refill & Decant Perfume", END_CARD + 0.6, total, SEMI, 56, 950, "sub"),
+    ("DM untuk order", END_CARD + 0.9, total, BOLD, 58, 1075, "pill"),
+]
+
+
+def alpha(a, b, f=0.25):
+    return (f"if(lt(t,{a:.3f}),0,if(lt(t,{a+f:.3f}),(t-{a:.3f})/{f},"
+            f"if(lt(t,{b-f:.3f}),1,max(0,({b:.3f}-t)/{f}))))")
+
+
+n = len(segs)
+parts = [
+    "".join(f"[{i}:v][{i}:a]" for i in range(n)) + f"concat=n={n}:v=1:a=1[vc][ac]",
+    f"[vc]tpad=stop_mode=clone:stop_duration={pad:.3f}[v0]",
+    f"[{n}:v]format=rgba,fade=t=out:st={TITLE_END-0.4:.3f}:d=0.4:alpha=1[g]",
+    f"[v0][g]overlay=0:0:enable='lte(t,{TITLE_END:.3f})'[vg]",
+    f"[vg]drawbox=x=(iw-266)/2:y=552:w=266:h=8:color=black:t=fill:enable='between(t,0,{TITLE_END-0.25:.3f})',"
+    f"drawbox=x=(iw-260)/2:y=555:w=260:h=3:color=white:t=fill:enable='between(t,0,{TITLE_END-0.25:.3f})',"
+    f"drawbox=x=0:y=0:w=iw:h=ih:color=black@0.5:t=fill:enable='gte(t,{END_CARD+0.1:.3f})'[v1]",
+]
+cur = "v1"
+for i, (text, a, b, font, size, y, style) in enumerate(caps):
+    tf = os.path.join(TXT, f"{i:02d}.txt")
+    open(tf, "w", encoding="utf-8").write(text)
+    common = (f"fontfile={font}:textfile={tf}:fontsize={size}:x=(w-text_w)/2:y={y}:"
+              f"alpha='{alpha(a, b)}':enable='between(t,{a:.3f},{b:.3f})'")
+    if style.startswith("lux"):
+        st = f"fontcolor=white:borderw={style[3:]}:bordercolor=black:shadowcolor=black@0.5:shadowx=0:shadowy=5"
+    elif style == "pill":
+        st = "fontcolor=black:box=1:boxcolor=white@0.95:boxborderw=26"
+    elif style == "sub":
+        st = "fontcolor=white:shadowcolor=black@0.85:shadowx=2:shadowy=3:borderw=2:bordercolor=black@0.6"
+    else:
+        st = "fontcolor=white:shadowcolor=black@0.85:shadowx=3:shadowy=4:borderw=3:bordercolor=black@0.7"
+    parts.append(f"[{cur}]drawtext={common}:{st}[t{i}]")
+    cur = f"t{i}"
+parts.append(f"[{cur}]fade=t=out:st={total-0.6:.3f}:d=0.6,format=yuv420p[vout]")
+# ASMR: buang bass/dengung latar, kurangkan noise, naikkan bunyi halus
+parts.append(f"[ac]apad=whole_dur={total:.3f},highpass=f=180,lowpass=f=16000,afftdn=nr=12:nf=-40,"
+             "acompressor=threshold=-30dB:ratio=3:attack=5:release=100:makeup=1,"
+             f"afade=t=out:st={total-0.6:.3f}:d=0.6[aout]")
+script = os.path.join(OUT, "filter.txt")
+open(script, "w").write(";\n".join(parts))
+
+tmp = os.path.join(OUT, "tmp.mov")
+cmd = ["ffmpeg", "-nostdin", "-v", "error", "-y"]
+for s in segs:
+    cmd += ["-i", s]
+cmd += ["-loop", "1", "-t", f"{total:.3f}", "-framerate", "30", "-i", grad,
+        "-filter_complex_script", script, "-map", "[vout]", "-map", "[aout]",
+        "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-profile:v", "high", "-r", "30",
+        "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+        "-c:a", "pcm_s16le", tmp]
+subprocess.run(cmd, check=True)
+
+# loudness -> ~-15 LUFS
+r = subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-i", tmp, "-map", "0:a", "-af",
+                    "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
+I = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", r)[-1])
+gain = -15.0 - I
+final = os.path.join(OUT, "zzscent-sospiro-vibrato-75s.mp4")
+subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", tmp, "-c:v", "copy",
+                "-af", f"volume={gain:.2f}dB,alimiter=limit=0.85:attack=1:release=50:level=false",
+                "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", final], check=True)
+print(f"loudness {I:.1f} -> gain {gain:+.1f} dB")
+print(f"cuts {cut_total:.2f}s + freeze {pad:.2f}s = {total:.2f}s -> {final}")
+for label, _, _, _, _ in CUTS:
+    a, b = starts[label]
+    print(f"{a:6.2f}-{b:6.2f} {label}")
