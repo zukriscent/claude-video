@@ -38,21 +38,22 @@ CUTS = [
     # --- unboxing ---
     ("hook",       1, 0.0, 3.5, ""),     # kotak depan kamera + TAJUK
     ("tear1",      1, 5.0, 3.0, ""),     # koyak plastik
-    ("tear2",      1, 9.0, 2.0, ""),
     ("peel",       1, 13.0, 2.5, ""),
     ("pull",       1, 21.0, 2.0, ""),
     ("drop",       1, 24.0, 2.0, ""),    # plastik jatuh
-    ("clean",      1, 26.5, 2.5, ""),    # kotak bersih
-    ("boxclose",   1, 58.0, 2.5, ""),
+    ("clean",      1, 26.5, 2.0, ""),    # kotak bersih
+    ("seal1a",     1, 43.0, 2.0, ""),    # seal emas sisi 1: mula koyak
+    ("seal1b",     1, 52.0, 2.5, ""),    # seal sisi 1 terangkat
+    ("seal2a",     1, 66.0, 2.5, ""),    # seal emas sisi 2 close
+    ("seal2b",     1, 72.5, 2.5, ""),    # seal sisi 2 koyak
     ("inner",      1, 80.5, 2.5, ""),    # kotak dalam corak SOSPIRO
     ("reveal",     1, 85.5, 3.5, ""),    # angkat penutup, bottle muncul
-    ("cap",        1, 90.0, 2.0, ""),
-    ("hand",       1, 93.0, 3.0, ""),
-    ("hero",       1, 104.0, 3.5, ""),   # hero bottle close
+    ("hand",       1, 93.0, 2.0, ""),
+    ("hero",       1, 104.0, 3.0, ""),   # hero bottle close
     ("onbox",      1, 112.0, 3.0, ""),
     # --- decant ---
-    ("syr_in",     2, 5.5, 2.5, ""),
-    ("draw",       2, 8.5, 3.0, ""),
+    ("syr_in",     2, 5.5, 2.0, ""),
+    ("draw",       2, 8.5, 2.5, ""),
     ("to_vial",    2, 19.5, 3.0, ""),
     ("fill",       2, 22.5, 3.5, ""),    # perfume masuk vial
     ("vcap",       2, 38.5, 2.0, ""),
