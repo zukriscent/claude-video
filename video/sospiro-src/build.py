@@ -88,7 +88,8 @@ def cut(i_c):
     subprocess.run([
         "ffmpeg", "-nostdin", "-v", "error", "-y", "-ss", f"{ss}", "-t", f"{dur}",
         "-i", os.path.join(RAW, SRC[src]),
-        "-vf", vf, "-af", f"aresample=48000,{fade}",
+        "-vf", vf, "-frames:v", str(round(dur * 30)),
+        "-af", f"aresample=48000,{fade},atrim=0:{dur}",
         "-c:v", "libx264", "-preset", "fast", "-crf", "14", "-pix_fmt", "yuv420p",
         "-c:a", "pcm_s16le", "-ac", "2", out,
     ], check=True)
@@ -191,7 +192,7 @@ I = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", r)[-1])
 gain = -15.0 - I
 final = os.path.join(OUT, "zzscent-sospiro-vibrato-75s.mp4")
 subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", tmp, "-c:v", "copy",
-                "-af", f"volume={gain:.2f}dB,alimiter=limit=0.85:attack=1:release=50:level=false",
+                "-af", f"volume={gain:.2f}dB,alimiter=limit=0.7:attack=1:release=50:level=false",
                 "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", final], check=True)
 print(f"loudness {I:.1f} -> gain {gain:+.1f} dB")
 print(f"cuts {cut_total:.2f}s + freeze {pad:.2f}s = {total:.2f}s -> {final}")
