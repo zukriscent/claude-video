@@ -29,7 +29,10 @@ PHONE = "018-287 2988"
 SRC = {1: "raw1_164118.mp4", 2: "raw2_164333.mp4", 3: "raw3_164557.mp4", 4: "raw4_164624.mp4"}
 
 # (label, sumber, mula, durasi, flags)
-# "blur" = shot yang nampak label AWB J&T pelanggan (bawah kiri) -> wajib blur.
+# Label AWB J&T pelanggan (nama/alamat/telefon) ada atas meja, bawah kiri frame,
+# dalam footage raw3/raw4. Tiada blur (buruk): shot yang nampak label di-crop
+# (zoom dari 4K, tiada hilang kualiti) supaya label keluar dari frame.
+# "crop:x,y,w,h" dalam koordinat 1080x1920, nisbah 9:16.
 # Jangan guna raw4 58-60s (close-up label AWB).
 CUTS = [
     # --- unboxing ---
@@ -54,15 +57,15 @@ CUTS = [
     ("fill",       2, 22.5, 3.5, ""),    # perfume masuk vial
     ("vcap",       2, 38.5, 2.0, ""),
     ("vdone",      2, 43.5, 2.5, ""),
-    ("label",      3, 2.5, 3.0, "blur"), # label ZZ Scent pada vial
-    ("stand",      3, 9.5, 2.5, "blur"),
+    ("label",      3, 2.5, 3.0, "crop:400,600,680,1209"), # label ZZ Scent pada vial
+    ("stand",      3, 9.5, 2.5, "crop:500,820,580,1031"),  # close-up vial
     # --- packing ---
-    ("sleeve",     4, 1.0, 2.5, "blur"),
-    ("bubble",     4, 14.5, 2.5, "blur"),
-    ("bubble2",    4, 19.5, 2.0, "blur"),
-    ("boxshut",    4, 31.0, 2.0, "blur"),
-    ("poly",       4, 42.0, 2.0, "blur"),
-    ("seal",       4, 47.0, 2.0, "blur"),
+    ("sleeve",     4, 5.0, 2.5, "crop:400,600,680,1209"),
+    ("bubble",     4, 14.5, 2.5, ""),
+    ("bubble2",    4, 19.5, 2.0, "crop:400,600,680,1209"),
+    ("boxshut",    4, 31.0, 2.0, ""),
+    ("poly",       4, 42.0, 2.0, ""),
+    ("seal",       4, 47.0, 2.0, ""),
     ("end",        4, 61.0, 1.75, ""),   # bottle + kotak + logo (end card)
 ]
 
@@ -72,18 +75,15 @@ GRADE = (
     "colorbalance=rm=0.03:bm=-0.03:rh=0.02:bh=-0.02,"
     "unsharp=5:5:0.6:5:5:0.0"
 )
-# Kawasan label AWB J&T (nama/alamat/telefon pelanggan) di bawah kiri frame.
-AWB_BOX = (0, 1340, 660, 580)  # x, y, w, h dalam 1080x1920
 
 
 def cut(i_c):
     i, (label, src, ss, dur, flags) = i_c
     out = os.path.join(SEG, f"{i:02d}_{label}.mov")
     vf = GRADE
-    if "blur" in flags:
-        x, y, w, h = AWB_BOX
-        vf = (f"{GRADE},split[a][b];[b]crop={w}:{h}:{x}:{y},"
-              f"scale=iw/16:ih/16,boxblur=6:3,scale={w}:{h}[m];[a][m]overlay={x}:{y}")
+    if flags.startswith("crop:"):
+        x, y, w, h = (int(v) * 2 for v in flags[5:].split(","))  # sumber 2160x3840
+        vf = f"crop={w}:{h}:{x}:{y}," + GRADE
     fade = f"afade=t=in:d=0.02,afade=t=out:st={dur-0.03:.3f}:d=0.03"
     subprocess.run([
         "ffmpeg", "-nostdin", "-v", "error", "-y", "-ss", f"{ss}", "-t", f"{dur}",
