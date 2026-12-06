@@ -48,9 +48,9 @@ CUTS = [
     ("seal2b",     1, 72.5, 2.5, ""),    # seal sisi 2 koyak
     ("inner",      1, 80.5, 2.5, ""),    # kotak dalam corak SOSPIRO
     ("reveal",     1, 85.5, 3.5, ""),    # angkat penutup, bottle muncul
-    ("hand",       1, 93.0, 2.0, ""),
-    ("hero",       1, 104.0, 3.0, ""),   # hero bottle close
-    ("onbox",      1, 112.0, 3.0, ""),
+    ("hand",       1, 93.0, 2.5, ""),
+    ("hero",       1, 104.0, 3.5, ""),   # hero bottle close
+    ("onbox",      1, 112.0, 3.1, ""),
     # --- decant ---
     ("syr_in",     2, 5.5, 2.0, ""),
     ("draw",       2, 8.5, 2.5, ""),
@@ -61,12 +61,12 @@ CUTS = [
     ("label",      3, 2.5, 3.0, "crop:400,600,680,1209"), # label ZZ Scent pada vial
     ("stand",      3, 9.5, 2.5, "crop:500,820,580,1031"),  # close-up vial
     # --- packing ---
-    ("sleeve",     4, 5.0, 2.5, "crop:400,600,680,1209"),
-    ("bubble",     4, 14.5, 2.5, ""),
-    ("bubble2",    4, 19.5, 2.0, "crop:400,600,680,1209"),
-    ("boxshut",    4, 31.0, 2.0, "crop:60,0,748,1330"),
-    ("poly",       4, 42.0, 2.0, ""),
-    ("seal",       4, 47.0, 2.0, ""),
+    # Full frame, tiada zoom: hanya bahagian yang label AWB tertutup
+    # (bubble mailer 15-19s, kotak 23.5-26.5s, polymailer 42.75-48s).
+    ("bubble",     4, 15.4, 3.9, ""),    # sarung masuk bubble mailer
+    ("box",        4, 23.5, 3.0, ""),    # bubble mailer dalam kotak
+    ("poly",       4, 42.75, 2.5, ""),   # masuk polymailer
+    ("seal",       4, 45.5, 2.5, ""),
     ("end",        4, 61.0, 1.75, ""),   # bottle + kotak + logo (end card)
 ]
 
