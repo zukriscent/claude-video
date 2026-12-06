@@ -48,17 +48,17 @@ CUTS = [
     ("seal2b",     1, 72.5, 2.5, ""),    # seal sisi 2 koyak
     ("inner",      1, 80.5, 3.0, ""),    # kotak dalam corak SOSPIRO
     ("reveal",     1, 85.5, 4.0, ""),    # angkat penutup, bottle muncul
-    ("hand",       1, 93.0, 2.5, ""),
+    ("hand",       1, 93.0, 2.9, ""),
     ("hero",       1, 104.0, 3.5, ""),   # hero bottle close
     ("onbox",      1, 112.0, 3.1, ""),
     # --- decant ---
     ("syr_in",     2, 5.0, 2.5, ""),
     ("draw",       2, 8.5, 3.0, ""),
-    ("to_vial",    2, 19.0, 3.5, ""),
+    ("to_vial",    2, 18.5, 4.0, ""),
     ("fill",       2, 22.5, 4.5, ""),    # perfume masuk botol 10ml
-    # tampal stiker ZZ Scent. Full frame: hanya 1.2-6.2s, tangan tutup nama/alamat
+    # tampal stiker ZZ Scent. Full frame: hanya 2.1-6.2s (disemak 10fps), tangan tutup nama/alamat
     # pada label AWB. Sebelum/selepas tu label pelanggan terdedah: jangan guna.
-    ("sticker",    3, 1.2, 5.0, ""),
+    ("sticker",    3, 2.1, 4.1, ""),
     # --- packing ---
     # Full frame, tiada zoom: hanya bahagian yang label AWB tertutup
     # (bubble mailer 15-19s, kotak 23.5-26.5s, polymailer 42.75-48s).
