@@ -9,7 +9,6 @@ RAW_DIR mesti ada raw1_164118.mp4 raw2_164333.mp4 raw4_164624.mp4
 """
 import os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
-from PIL import Image
 
 RAW, OUT = sys.argv[1], sys.argv[2]
 SEG = os.path.join(OUT, "seg")
@@ -94,6 +93,8 @@ def cut(i_c):
     label, src, ss, dur, speed, _ = c
     od = out_len(c)
     out = os.path.join(SEG, f"{i:02d}_{label}.mov")
+    if os.path.exists(out):  # guna semula segmen yang dah dirender
+        return out
     vf = (f"setpts=PTS/{speed}," if speed != 1 else "") + GRADE + ",settb=1/30"
     af = "aresample=48000" + (f",atempo={speed}" if speed != 1 else "")
     af += f",afade=t=in:d=0.02,afade=t=out:st={od-0.03:.3f}:d=0.03,atrim=0:{od:.4f},asetpts=N/SR/TB"
@@ -126,14 +127,6 @@ EN = lambda l: starts[l][1]
 TITLE_END = EN("hook") - 0.6
 END_CARD = S("end") + 0.9
 
-grad = os.path.join(OUT, "grad_top.png")
-g = Image.new("RGBA", (1080, 900))
-for yy in range(900):
-    a = int(200 * (1 - yy / 900) ** 1.6)
-    for xx in range(1080):
-        g.putpixel((xx, yy), (0, 0, 0, a))
-g.save(grad)
-
 caps = [
     ("S\u2009O\u2009S\u2009P\u2009I\u2009R\u2009O", -0.3, TITLE_END, SERIF, 140, 250, "lux4"),
     ("Vibrato", -0.3, TITLE_END, SERIF_R, 96, 425, "lux3"),
@@ -163,10 +156,9 @@ for k in range(1, n):
     parts.append(f"[{aprev}][{k}:a]acrossfade=d={d}:c1=tri:c2=tri[{ao}]")
     vprev, aprev = vo, ao
 parts += [
-    f"[{vprev}]tpad=stop_mode=clone:stop_duration={END_HOLD:.3f}[v0]",
-    f"[{n}:v]format=rgba,fade=t=out:st={TITLE_END-0.4:.3f}:d=0.4:alpha=1[g]",
-    f"[v0][g]overlay=0:0:enable='lte(t,{TITLE_END:.3f})'[vg]",
-    f"[vg]drawbox=x=(iw-266)/2:y=552:w=266:h=8:color=black:t=fill:enable='between(t,0,{TITLE_END-0.25:.3f})',"
+    # opening: TIADA gradient/latar hitam dan tiada fade dari hitam (client tak suka).
+    # Tajuk terus atas footage, dibaca melalui outline + shadow teks sahaja.
+    f"[{vprev}]tpad=stop_mode=clone:stop_duration={END_HOLD:.3f},"
     f"drawbox=x=(iw-260)/2:y=555:w=260:h=3:color=white:t=fill:enable='between(t,0,{TITLE_END-0.25:.3f})'[vb]",
     # end card: gelapkan perlahan-lahan (fade), bukan potong
     f"color=c=black:s=1080x1920:r=30:d={total:.3f},format=rgba,colorchannelmixer=aa=0.5,"
@@ -189,7 +181,7 @@ for i, (text, a, b, font, size, y, style) in enumerate(caps):
         st = "fontcolor=white:shadowcolor=black@0.85:shadowx=3:shadowy=4:borderw=3:bordercolor=black@0.7"
     parts.append(f"[{cur}]drawtext={common}:{st}[t{i}]")
     cur = f"t{i}"
-parts.append(f"[{cur}]fade=t=in:d=0.3,fade=t=out:st={total-0.6:.3f}:d=0.6,format=yuv420p[vout]")
+parts.append(f"[{cur}]fade=t=out:st={total-0.6:.3f}:d=0.6,format=yuv420p[vout]")
 parts.append(f"[{aprev}]apad=whole_dur={total:.3f},highpass=f=180,lowpass=f=16000,afftdn=nr=12:nf=-40,"
              "acompressor=threshold=-30dB:ratio=3:attack=5:release=100:makeup=1,"
              f"afade=t=out:st={total-0.6:.3f}:d=0.6,atrim=0:{total:.3f}[aout]")
@@ -200,8 +192,7 @@ tmp = os.path.join(OUT, "tmp.mov")
 cmd = ["ffmpeg", "-nostdin", "-v", "error", "-y"]
 for s in segs:
     cmd += ["-i", s]
-cmd += ["-loop", "1", "-t", f"{total:.3f}", "-framerate", "30", "-i", grad,
-        "-filter_complex_script", script, "-map", "[vout]", "-map", "[aout]",
+cmd += ["-filter_complex_script", script, "-map", "[vout]", "-map", "[aout]",
         "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-profile:v", "high", "-r", "30",
         "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
         "-c:a", "pcm_s16le", tmp]
@@ -223,3 +214,13 @@ print(f"total {total:.2f}s -> {final}")
 for c in CUTS:
     a, b = starts[c[0]]
     print(f"{a:7.2f}-{b:7.2f} {c[0]}")
+
+# versi muzik tenang: buang bunyi asal, ganti muzik original (music.py)
+wav = os.path.join(OUT, "music.wav")
+subprocess.run([sys.executable, os.path.join(HERE, "music.py"), wav, f"{total:.3f}"], check=True)
+final_m = os.path.join(OUT, "zzscent-sospiro-vibrato-full-muzik.mp4")
+subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", final, "-i", wav,
+                "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+                "-af", "loudnorm=I=-16:TP=-1.5:LRA=7,aresample=48000",
+                "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", final_m], check=True)
+print(f"muzik -> {final_m}")
