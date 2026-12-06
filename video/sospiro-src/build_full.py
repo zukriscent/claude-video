@@ -213,7 +213,7 @@ I = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", r)[-1])
 gain = -15.0 - I
 final = os.path.join(OUT, "zzscent-sospiro-vibrato-full.mp4")
 subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", tmp,
-                "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-maxrate", "9M", "-bufsize", "18M",
+                "-c:v", "libx264", "-preset", "slow", "-crf", "21", "-maxrate", "6.5M", "-bufsize", "13M",
                 "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
                 "-af", f"volume={gain:.2f}dB,alimiter=limit=0.6:attack=0.1:release=50:level=false,"
                 "alimiter=limit=0.55:attack=0.1:release=20:level=false",
