@@ -30,43 +30,41 @@ SRC = {1: "raw1_164118.mp4", 2: "raw2_164333.mp4", 3: "raw3_164557.mp4", 4: "raw
 
 # (label, sumber, mula, durasi, flags)
 # Label AWB J&T pelanggan (nama/alamat/telefon) ada atas meja, bawah kiri frame,
-# dalam footage raw3/raw4. Tiada blur (buruk): shot yang nampak label di-crop
-# (zoom dari 4K, tiada hilang kualiti) supaya label keluar dari frame.
-# "crop:x,y,w,h" dalam koordinat 1080x1920, nisbah 9:16.
+# dalam footage raw3/raw4. Tiada blur, tiada zoom (client tak suka): guna hanya
+# potongan masa label tertutup (tangan/mailer/kotak/polymailer).
+# (Sokongan "crop:x,y,w,h" masih ada dalam cut() kalau perlu.)
 # Jangan guna raw4 58-60s (close-up label AWB).
 CUTS = [
     # --- unboxing ---
     ("hook",       1, 0.0, 3.5, ""),     # kotak depan kamera + TAJUK
-    ("tear1",      1, 5.0, 3.0, ""),     # koyak plastik
+    ("tear1",      1, 5.0, 3.5, ""),     # koyak plastik
     ("peel",       1, 13.0, 2.5, ""),
     ("pull",       1, 21.0, 2.0, ""),
     ("drop",       1, 24.0, 2.0, ""),    # plastik jatuh
     ("clean",      1, 26.5, 2.0, ""),    # kotak bersih
-    ("seal1a",     1, 43.0, 2.0, ""),    # seal emas sisi 1: mula koyak
+    ("seal1a",     1, 43.0, 2.5, ""),    # seal emas sisi 1: mula koyak
     ("seal1b",     1, 52.0, 2.5, ""),    # seal sisi 1 terangkat
     ("seal2a",     1, 66.0, 2.5, ""),    # seal emas sisi 2 close
     ("seal2b",     1, 72.5, 2.5, ""),    # seal sisi 2 koyak
-    ("inner",      1, 80.5, 2.5, ""),    # kotak dalam corak SOSPIRO
-    ("reveal",     1, 85.5, 3.5, ""),    # angkat penutup, bottle muncul
+    ("inner",      1, 80.5, 3.0, ""),    # kotak dalam corak SOSPIRO
+    ("reveal",     1, 85.5, 4.0, ""),    # angkat penutup, bottle muncul
     ("hand",       1, 93.0, 2.5, ""),
     ("hero",       1, 104.0, 3.5, ""),   # hero bottle close
     ("onbox",      1, 112.0, 3.1, ""),
     # --- decant ---
-    ("syr_in",     2, 5.5, 2.0, ""),
-    ("draw",       2, 8.5, 2.5, ""),
-    ("to_vial",    2, 19.5, 3.0, ""),
-    ("fill",       2, 22.5, 3.5, ""),    # perfume masuk vial
-    ("vcap",       2, 38.5, 2.0, ""),
-    ("vdone",      2, 43.5, 2.5, ""),
-    ("label",      3, 2.5, 3.0, "crop:400,600,680,1209"), # label ZZ Scent pada vial
-    ("stand",      3, 9.5, 2.5, "crop:500,820,580,1031"),  # close-up vial
+    ("syr_in",     2, 5.0, 2.5, ""),
+    ("draw",       2, 8.5, 3.0, ""),
+    ("to_vial",    2, 19.0, 3.5, ""),
+    ("fill",       2, 22.5, 4.5, ""),    # perfume masuk botol 10ml
+    # tampal stiker ZZ Scent. Full frame: hanya 1.2-6.2s, tangan tutup nama/alamat
+    # pada label AWB. Sebelum/selepas tu label pelanggan terdedah: jangan guna.
+    ("sticker",    3, 1.2, 5.0, ""),
     # --- packing ---
     # Full frame, tiada zoom: hanya bahagian yang label AWB tertutup
     # (bubble mailer 15-19s, kotak 23.5-26.5s, polymailer 42.75-48s).
     ("bubble",     4, 15.4, 3.9, ""),    # sarung masuk bubble mailer
     ("box",        4, 23.5, 3.0, ""),    # bubble mailer dalam kotak
-    ("poly",       4, 42.75, 2.5, ""),   # masuk polymailer
-    ("seal",       4, 45.5, 2.5, ""),
+    ("poly",       4, 42.75, 5.25, ""),  # masuk polymailer + seal
     ("end",        4, 61.0, 1.75, ""),   # bottle + kotak + logo (end card)
 ]
 
