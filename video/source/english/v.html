@@ -1,0 +1,117 @@
+<!DOCTYPE html><meta charset=utf8><style>
+@font-face{font-family:R;src:url(russoone.ttf)}@font-face{font-family:J;src:url(jetbrainsmono.ttf);font-weight:100 800}@font-face{font-family:M;src:url(montserrat.ttf);font-weight:100 900}
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;position:relative;font-family:M}
+#bg{position:absolute;inset:0}.navy{--b:#060f33;--g:#ffffff0a;--f:#eef2ff;--ln:#4d7fd0;--p:#0b1a4d;--a:#ffb52e;--mut:#9fb3e6}
+.light{--b:#e3e9f3;--g:#0b1a4d0c;--f:#0d1430;--ln:#26345f;--p:#f5f4ec;--a:#e8590c;--mut:#56617f}
+#bg{background:linear-gradient(var(--g) 2px,transparent 2px) 0 0/60px 60px,linear-gradient(90deg,var(--g) 2px,transparent 2px) 0 0/60px 60px,var(--b)}
+.abs{position:absolute}#h{left:60px;right:60px;top:120px;font:92px/1 R;color:var(--f);text-transform:uppercase;white-space:nowrap;transform-origin:left}
+#sub{left:62px;top:226px;font:600 33px J;color:var(--a)}
+.win{position:absolute;border:3px solid var(--ln);background:var(--p);border-radius:6px;overflow:hidden}
+.bar{height:46px;border-bottom:3px solid var(--ln);display:flex;align-items:center;padding-left:16px;gap:9px;font:600 22px J;color:var(--f)}
+.bar i{width:10px;height:10px;border-radius:9px;background:var(--ln)}.bar b{border:2px solid var(--ln);padding:2px 12px;font-weight:600;margin-left:8px}
+.bar{position:relative;z-index:2;background:var(--p)}.light #cap span:not(.on){color:#0d1430;-webkit-text-stroke:0}
+#art{position:absolute;inset:46px 0 0}#no{position:absolute;right:18px;top:64px;background:var(--a);color:#0d1430;font:54px/1 R;padding:14px 16px}
+#stamp{left:76px;top:716px;background:#f5f4ec;border:6px solid #0d1430;color:#0d1430;font:50px/1 R;padding:14px 24px}
+#cap{left:0;right:0;top:868px;height:84px;display:flex;justify-content:center;align-items:center;gap:8px;font:800 56px/1 M;text-transform:uppercase;color:#fff}
+#cap span{padding:9px 13px;border-radius:12px;-webkit-text-stroke:11px #10183a;paint-order:stroke fill}#cap .on{background:#8a5cf0;-webkit-text-stroke:0}
+.row{position:absolute;left:60px;width:500px;height:196px;border:3px solid var(--ln);background:var(--p);border-radius:6px;padding:22px 26px;color:var(--f)}
+.row small{display:block;font:700 25px J;color:var(--a);margin-bottom:12px}.row div{font:700 37px/1.18 M}
+#dots{left:60px;top:1628px;display:flex;gap:10px}#dots i{width:46px;height:14px;border:3px solid var(--ln);border-radius:3px}#dots i.f{background:var(--a);border-color:var(--a)}#dots i.s{margin-left:26px}
+.vid img{position:absolute;left:0;width:100%;height:calc(100% - 46px);top:46px;object-fit:cover;object-position:bottom;transform-origin:50% 100%}
+.bl{display:flex;align-items:center;gap:18px;font:600 32px M;color:var(--f);margin:36px 30px}.bl span{width:230px}.bl em{height:44px;background:var(--ln);border-radius:4px}.bl.t em{background:var(--a)}.bl u{text-decoration:none;font:700 30px J}
+.pl{left:60px;width:960px;border:3px solid var(--ln);background:var(--p);border-radius:6px;padding:20px 26px;color:var(--f);font:700 29px/1.35 M;white-space:nowrap}.pl small{display:block;font:700 28px J;color:var(--a)}
+</style><body class=navy><div id=bg></div><div id=root></div><div id=cap class=abs></div><script src=tl.js></script><script>
+const N={
+n1:["Passionfruit","Buah markisa","Masam manis, juicy","Sangat tropika","Paling menyerlah di pembukaan"],
+n2:["Fruity Notes","Buah-buahan","Manis dan ranum","Penuh dan ceria","Menebalkan markisa"],
+n3:["Saffron","Za'faran","Hangat, sedikit kering","Sentuhan macam kulit","Jambatan buah dan oud"],
+n4:["Turkish Rose","Mawar Turki","Kaya, manis, berempah","Klasik, gaya Arab","Pasangan untuk oud"],
+n5:["Oud","Agarwood / Gaharu","Gelap, dalam, animalic","Bintang utama","Tulang belakang perfume"],
+n6:["Benzoin","Resin kemenyan","Manis, lembut","Hampir macam vanila","Melicinkan oud"],
+n7:["Patchouli","Daun nilam Indonesia","Tanah lembap, kayu","Sedikit manis","Menambah kedalaman"],
+n8:["Leather","Kulit","Berani, sedikit smoky","Nampak mewah","Karakter matang"],
+n9:["Akigalawood","Daripada minyak patchouli","Kayu bersih","Pedas macam lada","Oud jadi lebih moden"],
+n10:["Amber","Gabungan bau hangat","Hangat, manis, beresin","Rasa selesa","Melekat di kulit"],
+n11:["Vanilla","Vanila","Manis, lembut","Creamy","Imbangi oud & leather"],
+n12:["Labdanum","Resin pokok Cistus","Pekat, hangat","Sedikit macam kulit","Mengikat base notes"]};
+const SRC={intro:[34.2,1],n1:[9,1],n2:[17.5,1],n3:[26,1],n4:[34.6,1],n5:[27.4,1.15],n6:[33.8,1.2],n7:[0,1.4],n8:[34.6,1.25],n9:[9.2,1.2],n10:[20,1.2],n11:[27.4,1.3],n12:[0,1.5],outro:[43.2,1.4],verdict:[38.6,1]};
+const V=0.7,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),E=x=>1-Math.pow(1-cl(x),3),B=x=>{x=cl(x);return 1+2.2*Math.pow(x-1,3)+1.2*Math.pow(x-1,2)};
+// ---------- illustrations (centre 0,0; ~±240) ----------
+let sd=1;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const g=(k,s,extra='')=>`<g data-k="${k}" ${extra}>${s}</g>`,rot=(a,s,x=0,y=0)=>`<g transform="translate(${x} ${y}) rotate(${a})">${s}</g>`;
+const leaf=(L,w,c1='#3f9a4b',c2='#22652f')=>{let v='';for(let i=1;i<6;i++){let y=-L*i/6.5;v+=`<path d="M0 ${y} Q${w*.3} ${y-14} ${w*.42} ${y-30} M0 ${y} Q${-w*.3} ${y-14} ${-w*.42} ${y-30}"/>`}
+return `<path d="M0 0C${w*.8} ${-L*.2} ${w*.65} ${-L*.75} 0 ${-L}C${-w*.65} ${-L*.75} ${-w*.8} ${-L*.2} 0 0Z" fill="${c1}"/><path d="M0 0C${w*.8} ${-L*.2} ${w*.65} ${-L*.75} 0 ${-L}Z" fill="${c2}" opacity=".45"/><g stroke="#cfeaa8" stroke-width="3" fill="none" opacity=".7"><path d="M0 0V${-L*.93}"/>${v}</g>`};
+const ball=(x,y,r,id)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id})"/><ellipse cx="${x-r*.35}" cy="${y-r*.42}" rx="${r*.24}" ry="${r*.14}" fill="#fff" opacity=".45" transform="rotate(-35 ${x-r*.35} ${y-r*.42})"/>`;
+const chunk=(x,y,r,cs)=>{let n=8,p=[];for(let i=0;i<n;i++){let a=i/n*6.283+rnd()*.35,q=r*(.8+rnd()*.3);p.push([x+Math.cos(a)*q,y+Math.sin(a)*q*.86])}let c=[x-r*.12,y-r*.15],s='';for(let i=0;i<n;i++){let b=p[(i+1)%n],l=Math.sin((i+.5)/n*6.283);s+=`<path d="M${c}L${p[i]}L${b}Z" fill="${cs[l<-.5?0:l<.1?1:l<.7?2:3]}" stroke="${cs[1]}" stroke-width="1.5"/>`}return s+`<path d="M${c[0]-r*.4} ${c[1]-r*.3}l${r*.3} ${-r*.18}" stroke="#fff" stroke-width="${r*.07}" stroke-linecap="round" opacity=".7"/>`};
+const pod=(d,w=20)=>`<path d="${d}" fill="none" stroke="#2c1710" stroke-width="${w}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#6d4330" stroke-width="${w*.28}" stroke-linecap="round" transform="translate(-3 -3)"/>`;
+const ART={
+n1(){let s='';for(let i=0;i<34;i++){let a=i*2.4,r=18+Math.sqrt(i)*18;let x=-85+Math.cos(a)*r,y=30+Math.sin(a)*r;s+=`<g transform="translate(${x} ${y}) rotate(${a*57})"><ellipse rx="19" ry="14" fill="#ffc531"/><ellipse rx="10" ry="7" fill="#2b1a12"/><ellipse cx="-3" cy="-2" rx="3" ry="2" fill="#fff" opacity=".6"/></g>`}
+return g(0,ball(140,-40,155,'mk')+rot(20,leaf(130,60),150,-185)+rot(80,leaf(110,50),155,-185))+g(1,`<circle cx="-85" cy="30" r="180" fill="#6b1f4f"/><circle cx="-85" cy="30" r="166" fill="#fbe9d2"/><circle cx="-85" cy="30" r="142" fill="#f59a12"/>`)+g(2,s)},
+n2(){let s='';[[0,0],[44,8],[88,0],[20,42],[66,44],[42,84]].forEach(p=>s+=ball(-240+p[0],50+p[1],28,'gp'));return g(0,ball(-60,-60,125,'or')+rot(30,leaf(90,45),-50,-180))+g(1,ball(120,-20,120,'pe')+`<path d="M120 -138Q80 -30 128 96" stroke="#c43b3b" stroke-width="5" fill="none" opacity=".5"/>`+rot(35,leaf(100,46),122,-135))+g(2,s)+g(3,ball(10,110,82,'pl')+ball(205,120,62,'ch')+`<path d="M205 62Q215 0 250 -40" stroke="#4b7a2c" stroke-width="7" fill="none"/>`)},
+n3(){let s='';for(let i=0;i<6;i++){s+=rot(i*60+(i%2?0:0),`<path d="M0 0C${i%2?95:80} -70 70 -215 0 -${i%2?250:225}C-70 -215 -${i%2?95:80} -70 0 0Z" fill="${i%2?'#a77be8':'#8a57d6'}"/><path d="M0 -20V-190M0 -40Q28 -110 24 -170M0 -40Q-28 -110 -24 -170" stroke="#5e30a8" stroke-width="3" fill="none" opacity=".55"/>`)}
+let t='';[-38,0,40].forEach((a,i)=>t+=rot(a,`<path d="M0 0C14 -50 -14 -90 4 -158" stroke="#d5270f" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M4 -150l-12 -26M4 -150l14 -24" stroke="#ff5a1f" stroke-width="10" stroke-linecap="round"/>`));
+let l='';for(let i=0;i<26;i++){let x=-380+(i%13)*62+rnd()*20,y=195+rnd()*45;l+=`<path d="M${x} ${y}q22 ${-26+rnd()*50} 52 ${rnd()*16}" stroke="${i%3?'#c9240d':'#ff6a1f'}" stroke-width="7" fill="none" stroke-linecap="round"/>`}
+return g(0,`<g transform="translate(0 -5) scale(.9)">${s}</g>`)+g(1,`<circle cy="-5" r="24" fill="#ffd34d"/>`+t)+g(2,l)},
+n4(){let s='',c=['#a81546','#c21f55','#d63468','#e3507e','#ee6f96','#f592b0'];[[205,8],[168,7],[130,6],[94,5],[60,4],[30,3]].forEach(([r,n],j)=>{for(let i=0;i<n;i++)s+=rot(i*360/n+j*27,`<path d="M0 0C${r*.62} ${-r*.2} ${r*.7} ${-r*1.02} 0 ${-r}C${-r*.7} ${-r*1.02} ${-r*.62} ${-r*.2} 0 0Z" fill="${c[j]}" stroke="#8d0f39" stroke-width="2.5" stroke-opacity=".45"/>`)});
+return g(0,rot(118,leaf(290,110))+rot(-118,leaf(290,110))+rot(62,leaf(270,100))+rot(-62,leaf(270,100)))+g(1,s+`<path d="M-12 4q12 -20 24 0q-10 18 -22 6" stroke="#8d0f39" stroke-width="4" fill="none"/>`)},
+n5(){let s='',b='';for(let r=178;r>20;r-=17)s+=`<ellipse cx="${(178-r)*.08}" rx="${r}" ry="${r*.96}" fill="none" stroke="#7a4a22" stroke-width="${3+rnd()*4}" opacity=".7"/>`;for(let i=0;i<30;i++)b+=rot(i*12,`<rect x="-24" y="-222" width="46" height="40" rx="10" fill="${i%2?'#4a2a16':'#5e371e'}"/>`);
+let k='';for(let i=0;i<9;i++){let a=i*.7,r=28+rnd()*58;k+=`<ellipse cx="${Math.cos(a)*r}" cy="${Math.sin(a)*r}" rx="${26+rnd()*28}" ry="${14+rnd()*16}" transform="rotate(${rnd()*180} ${Math.cos(a)*r} ${Math.sin(a)*r})" fill="#1d0e08" opacity=".82"/>`}
+let c='';[[-330,150,-18],[-355,60,30],[310,165,14],[345,70,-35]].forEach(([x,y,a])=>c+=rot(a,`<path d="M-75 -18L60 -30L82 6L-50 30Z" fill="#a06a3a"/><path d="M-60 0L66 -14M-40 16L50 4" stroke="#1d0e08" stroke-width="6" opacity=".7"/>`,x,y));
+return g(0,b+`<circle r="188" fill="#c68a4d"/>`+s)+g(1,k)+g(2,c)},
+n6(){sd=7;let c=['#ffe9bd','#f7c877','#dd9a3e','#a9641d'];return g(0,chunk(-190,90,95,c)+chunk(200,85,105,c))+g(1,chunk(-65,-20,125,c)+chunk(95,-60,92,c))+g(2,chunk(20,125,100,c)+chunk(-290,170,45,c)+chunk(315,170,48,c))},
+n7(){return g(0,rot(-70,leaf(270,130,'#3f8d45'),0,90)+rot(70,leaf(270,130,'#3f8d45'),0,90))+g(1,rot(-35,leaf(300,140,'#4fa653'),0,100)+rot(35,leaf(300,140,'#4fa653'),0,100))+g(2,`<path d="M0 235V60" stroke="#5a7d34" stroke-width="13" stroke-linecap="round"/>`+rot(0,leaf(320,150,'#67be62','#2c7a3a'),0,120))},
+n8(){let f='';for(let i=0;i<7;i++)f+=`<path d="M${-300+i*20} ${-150+i*52}C-120 ${-230+i*66} 60 ${-40+i*36} 300 ${-170+i*58}" stroke="${i%2?'#5a2d16':'#b9713f'}" stroke-width="${i%2?16:9}" fill="none" opacity=".55" stroke-linecap="round"/>`;
+return g(0,`<path d="M-330 -170C-200 -225 -90 -170 0 -205C120 -240 220 -190 335 -190C300 -70 350 30 325 185C200 225 90 180 -20 212C-140 240 -240 190 -335 200C-300 80 -365 -40 -330 -170Z" fill="url(#lt)"/>`+f)+g(1,`<path d="M-300 -145C-190 -195 -90 -142 0 -177C120 -210 210 -162 305 -162C275 -60 322 30 298 160C190 195 90 152 -20 184C-140 210 -230 164 -305 172C-275 70 -335 -40 -300 -145Z" fill="none" stroke="#f0c48a" stroke-width="6" stroke-dasharray="22 14"/>`)},
+n9(){let p=(y,c,a)=>{let s=`<rect x="-300" y="-55" width="600" height="110" rx="8" fill="${c}"/>`;for(let i=0;i<5;i++)s+=`<path d="M-290 ${-38+i*19}Q-120 ${-60+i*24} 0 ${-38+i*19}T290 ${-36+i*18}" stroke="#4d2411" stroke-width="3.5" fill="none" opacity=".55"/>`;return rot(a,s+`<ellipse cx="110" cy="4" rx="36" ry="15" fill="none" stroke="#4d2411" stroke-width="5" opacity=".6"/>`,0,y)};let q='';for(let i=0;i<14;i++)q+=ball(-300+i*46+rnd()*14,185+rnd()*34,17,'pp');
+return g(0,p(95,'#a35a2e',3))+g(1,p(-20,'#bf733d',-4))+g(2,p(-130,'#d48f54',2))+g(3,q)},
+n10(){return g(0,`<circle r="235" fill="#ffb52e" opacity=".16"/><circle r="185" fill="#ffb52e" opacity=".16"/>`)+g(1,`<path d="M-40 -205C70 -225 190 -120 185 10C180 135 90 205 -30 200C-150 195 -200 90 -185 -30C-172 -130 -120 -190 -40 -205Z" fill="url(#am)"/><path d="M-110 -110Q-60 -170 20 -165" stroke="#fff" stroke-width="16" stroke-linecap="round" fill="none" opacity=".65"/><path d="M-90 120Q20 170 110 80M-60 60Q40 90 120 0" stroke="#ffe08a" stroke-width="7" fill="none" opacity=".5"/>`)+g(2,[[-40,-30,9],[60,40,13],[20,-90,7],[-80,50,8],[95,-50,6],[10,110,8]].map(b=>`<circle cx="${b[0]}" cy="${b[1]}" r="${b[2]}" fill="#ffe9a8" opacity=".75"/>`).join(''))},
+n11(){let s='';for(let i=0;i<5;i++)s+=rot(i*72,`<path d="M0 0C62 -50 58 -170 0 -205C-58 -170 -62 -50 0 0Z" fill="#fff3c9" stroke="#e2c46a" stroke-width="4"/><path d="M0 -30V-160" stroke="#e2c46a" stroke-width="4"/>`);
+return g(0,pod('M-330 175Q-60 60 310 -190')+pod('M-300 215Q20 130 340 -120')+pod('M-250 -190Q-60 80 270 210'))+g(1,`<g transform="translate(-10 -10)">${s}</g>`)+g(2,`<g transform="translate(-10 -10)"><path d="M-46 -20Q0 -70 46 -20Q58 46 0 72Q-58 46 -46 -20Z" fill="#ffc531"/><path d="M-22 0Q0 -24 22 0Q24 30 0 44Q-24 30 -22 0Z" fill="#e8820c"/></g>`)},
+n12(){let s='';for(let i=0;i<5;i++)s+=rot(i*72,`<path d="M0 0C50 -40 165 -120 105 -205C70 -240 30 -205 0 -222C-30 -205 -70 -240 -105 -205C-165 -120 -50 -40 0 0Z" fill="#fffaf3" stroke="#d8cbbd" stroke-width="4"/><path d="M-20 -70Q-34 -140 -50 -180M20 -70Q34 -140 50 -180M0 -80V-190" stroke="#d8cbbd" stroke-width="3" fill="none"/><path d="M0 -48C34 -70 30 -108 0 -122C-30 -108 -34 -70 0 -48Z" fill="#7a1230"/>`);let d='';for(let i=0;i<40;i++){let a=i*2.4,r=Math.sqrt(i)*7;d+=`<circle cx="${Math.cos(a)*r}" cy="${Math.sin(a)*r}" r="7" fill="${i%2?'#ffc531':'#f39a12'}"/>`}
+return g(0,rot(100,leaf(330,60))+rot(-100,leaf(330,60))+rot(145,leaf(260,55))+rot(-145,leaf(260,55)))+g(1,s)+g(2,d)}};
+const rg=(id,a,b,c)=>`<radialGradient id="${id}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`;
+const DEF='<defs>'+rg('mk','#a4497f','#6b1f4f','#35092a')+rg('or','#ffc35c','#f58a12','#b8500a')+rg('pe','#ffd9a0','#f58a62','#c43b3b')+rg('pl','#a07be0','#5b2f96','#2c1254')+rg('ch','#ff8080','#cf1f35','#6d0a1a')+rg('gp','#d8f08a','#8fbf3a','#4d7a1c')+rg('pp','#7a6a60','#33261f','#120b08')+rg('am','#ffe07a','#f59a12','#a8480a')+'<linearGradient id="lt" x2="1" y2="1"><stop stop-color="#a86236"/><stop offset="1" stop-color="#5f3017"/></linearGradient><linearGradient id="sp" x2="0" y2="1"><stop stop-color="#ffe2a8" stop-opacity=".55"/><stop offset="1" stop-color="#ffe2a8" stop-opacity="0"/></linearGradient></defs>';
+const root=document.getElementById('root'),cap=document.getElementById('cap'),$=q=>root.querySelector(q);
+const bar=t=>`<div class=bar><i></i><i></i><i></i><b>${t}</b></div>`,vid=(st,t)=>`<div class="win vid" id=vid style="${st}">${bar(t)}<img id=im></div>`;
+const G={open:['Opening','Top notes',[['n1','Passionfruit','tangy, juicy','passionfruit'],['n2','Fruity Notes','ripe, playful','fruity'],['n3','Saffron','warm, spicy','saffron'],['n4','Turkish Rose','rich, floral','rose']],[9,1]],
+heart:['Heart','Middle notes',[['n5','Oud','dark, animalic','oud'],['n6','Benzoin','sweet, smooth','benzoin'],['n7','Patchouli','earthy, woody','patchouli']],[27.2,1]],
+dry:['Dry Down','Base notes',[['n8','Leather','smoky, luxe','leather'],['n9','Akigalawood','woody, peppery','Akigalawood'],['n10','Amber','warm, resinous','amber'],['n11','Vanilla','creamy','vanilla'],['n12','Labdanum','deep, resinous','labdanum']],[36.2,1.1]]};
+const wt=(s,w)=>s.ch.flat().find(x=>x[0].toLowerCase().replace(/[^a-z]/g,'')==w.toLowerCase())?.[1]??0;
+let cur=null;const sec=i=>i<4?['TOP NOTES',i+1,4]:i<7?['MIDDLE NOTES',i-3,3]:['BASE NOTES',i-6,5];
+function build(s){cur=s.id;let n=N[s.id],i=+s.id.slice(1)-1;
+ document.body.className=(s.id=='heart'||s.id=='perf')?'light':'navy';const q=G[s.id];
+ if(q){SRC[s.id]=q[3];const m=q[2].length,H=(620-(m-1)*12)/m;root.innerHTML=`<div class=abs id=h>${q[0]}</div><div class=abs id=sub>[ ${q[1]} ]</div>
+<div class=win id=w style="left:60px;top:290px;width:960px;height:560px">${bar(q[1])}<div id=art style="background:#150f0c"><svg width=954 height=508 viewBox="-477 -262 954 508">${DEF}<path d="M-70 -262H70L400 246H-400Z" fill="url(#sp)"/><ellipse cy="225" rx="400" ry="34" fill="#ffe2a8" opacity=".13"/>${q[2].map((x,k)=>{sd=x[0]=='n6'?7:11+k;return `<g class=ar>${ART[x[0]]()}</g>`}).join('')}</svg></div></div><div class=abs id=stamp></div>
+${q[2].map((x,k)=>`<div class="row ch" style="top:${972+k*(H+12)}px;height:${H}px;padding:0 24px;display:flex;flex-direction:column;justify-content:center"><div style="font-size:${m>4?33:37}px">${x[1]}</div><small style="margin:6px 0 0;font-size:${m>4?23:26}px">${x[2]}</small></div>`).join('')}
+${vid('left:584px;top:972px;width:436px;height:620px','Oud Maracujá')}`}
+else if(n){let [z,a,b]=sec(i),dk=1;sd=11+i;root.innerHTML=`<div class=abs id=h>${n[0]}</div><div class=abs id=sub>[ ${n[1]} ]</div>
+ <div class=win id=w style="left:60px;top:290px;width:960px;height:560px">${bar(z+' — '+a+'/'+b)}<div id=art style="background:#150f0c"><svg width=954 height=508 viewBox="-477 -262 954 508">${DEF}<path d="M-70 -262H70L400 246H-400Z" fill="url(#sp)"/><ellipse cy="225" rx="400" ry="34" fill="#ffe2a8" opacity=".13"/><g id=a>${ART[s.id]()}</g></svg></div><div id=no>${String(i+1).padStart(2,'0')}</div></div>
+ <div class=abs id=stamp>${z}</div>
+ ${['BAU','KARAKTER','PERANAN'].map((l,k)=>`<div class=row style="top:${972+k*212}px"><small>${l}</small><div>${n[2+k]}</div></div>`).join('')}
+ ${vid('left:584px;top:972px;width:436px;height:620px','Oud Maracujá')}
+ <div class=abs id=dots>${[...Array(12)].map((_,k)=>`<i class="${k<=i?'f':''} ${k==4||k==7?'s':''}"></i>`).join('')}</div>`}
+ else if(s.id=='verdict')root.innerHTML=`<div class=abs id=h>Verdict</div><div class=abs id=sub>[ Oud Maracujá ]</div>${vid('left:60px;top:290px;width:960px;height:1300px','Quick review')}${[['STYLE','Fruity, sweet, leathery oud'],['BEST FOR','Nights out · Events'],['BLIND BUY?','Not if you are new to oud']].map((p,k)=>`<div class="abs pl" style="top:${1130+k*150}px;height:134px;width:900px;left:90px;font-size:38px"><small>${p[0]}</small>${p[1]}</div>`).join('')}`;
+ else if(s.id=='intro')root.innerHTML=`<div class=abs id=h>Oud Maracujá</div><div class=abs id=sub>[ Maison Crivelli ]</div>${vid('left:60px;top:290px;width:960px;height:1300px','12 notes')}<div class=abs id=stamp style="top:1440px;left:110px;font-size:70px">QUICK REVIEW</div>`;
+ else if(s.id=='perf'){let bl=(q)=>{let m=Math.max(...q.map(x=>x[1]));return q.map(x=>`<div class="bl ${x[3]?'t':''}"><span>${x[0]}</span><em data-w="${x[1]/m*430}"></em><u>${x[2]}</u></div>`).join('')};
+ root.innerHTML=`<div class=abs id=h>SPL</div><div class=abs id=sub>[ Fragrantica votes ]</div><div class=win id=w style="left:60px;top:290px;width:960px;height:560px">${bar('Longevity')}<div style="height:10px"></div>${bl([['very weak',38,'38'],['weak',36,'36'],['moderate',251,'251'],['long lasting',1000,'1k'],['eternal',2700,'2.7k',1]])}</div>
+ <div class="win" id=w2 style="left:60px;top:972px;width:960px;height:480px">${bar('Sillage')}<div style="height:10px"></div>${bl([['intimate',60,'60'],['moderate',413,'413'],['strong',1800,'1.8k',1],['enormous',1700,'1.7k',1]])}</div>`}
+ else root.innerHTML=`<div class=abs id=h>ZZSCENT</div><div class=abs id=sub>[ Oud Maracujá decant ]</div>${vid('left:60px;top:290px;width:960px;height:1300px','Oud Maracujá')}<div class=abs id=stamp style="top:1440px;left:110px;font-size:76px">5ML / 10ML</div>`;
+ let h=$('#h');h.style.fontSize=Math.min(92,92*950/ (h.scrollWidth>960?h.scrollWidth:950))+'px';if(h.scrollWidth>960){let r=document.createRange();r.selectNodeContents(h);h.style.fontSize=92*950/r.getBoundingClientRect().width+'px'}}
+const pop=(e,x,dx=0,dy=60,r=0)=>{if(!e)return;let b=B(x);e.style.opacity=cl(x*2.5);e.style.transform=`translate(${dx*(1-E(x))}px,${dy*(1-E(x))}px) rotate(${r}deg) scale(${.9+.1*b})`};
+window.seek=async t=>{let s=TL.findLast(s=>s.t<=t)||TL[0],u=t-s.t;if(cur!=s.id)build(s);let n=N[s.id];
+ let h=$('#h');h.style.opacity=cl(u/.25);h.style.filter=u<.35?`blur(${14*(1-E(u/.35))}px)`:'';h.style.transform=`translateX(${-90*(1-E(u/.4))}px)`;$('#sub').style.opacity=cl((u-.3)/.25);
+ pop($('#w'),u/.45,0,90);pop($('#w2'),(t-(wt(s,'sillage')-.2))/.45,0,90);if(n)pop($('#vid'),(u-.15)/.45,120,0);else pop($('#vid'),u/.45,0,90);
+ let st=$('#stamp');if(st){let x=cl((u-.55)/.22);if(!G[s.id]){st.style.opacity=x;st.style.transform=`rotate(-5deg) scale(${2-E(x)})`}}
+ if(n){let q=[s.ss[1],0,s.ss[s.ss.length-1]];if(s.id=='n5')q=[s.ss[3],0,s.ss[4]];if(s.id=='n8')q=[s.ss[2],0,s.ss[3]];q[1]=(q[0]+q[2])/2;root.querySelectorAll('.row').forEach((e,k)=>pop(e,(t-q[k]+.1)/.4,-120,0));
+  root.querySelectorAll('#a>[data-k]').forEach(e=>{let k=+e.dataset.k,x=(u-.35-k*.22)/.55,f=Math.sin(u*1.3+k*1.7)*5;e.setAttribute('opacity',cl(x*3));e.setAttribute('transform',`translate(0 ${f+70*(1-E(x))}) scale(${Math.max(.01,.6+.4*B(x))})`)});
+  $('#a').setAttribute('transform',`translate(0 -8) rotate(${Math.sin(u*.5)*2.2}) scale(${.93+u*.006})`)}
+ if(s.id=='verdict'){let q=[wt(s,'fruity'),wt(s,'nights'),wt(s,'blind')];root.querySelectorAll('.pl').forEach((e,k)=>pop(e,(t-q[k]+.15)/.35,-140,0))}
+ if(G[s.id]){let q=G[s.id][2],tm=q.map(x=>wt(s,x[3])-.12);tm[0]=Math.min(tm[0],s.t+.3);let on=tm.findLastIndex(x=>x<=t);
+ root.querySelectorAll('.ch').forEach((e,k)=>{pop(e,(t-wt(s,q[k][3])+.12)/.35,-120,0);e.style.borderColor=k==on?'var(--a)':'';e.style.borderWidth=k==on?'6px':'3px'});
+ root.querySelectorAll('.ar').forEach((e,k)=>{e.style.display=k==on?'':'none';if(k!=on)return;let v=t-tm[k];e.querySelectorAll(':scope>[data-k]').forEach(p=>{let j=+p.dataset.k,x=(v-j*.09)/.32;p.setAttribute('opacity',cl(x*3));p.setAttribute('transform',`translate(0 ${Math.sin(v*1.6+j*1.7)*5+60*(1-E(x))}) scale(${Math.max(.01,.6+.4*B(x))})`)});e.setAttribute('transform',`translate(0 -8) rotate(${Math.sin(v*.9)*2.5}) scale(${.93+v*.012})`)});
+ let st=$('#stamp'),x=on<0?0:cl((t-tm[on])/.2);st.textContent=on<0?'':q[on][1];st.style.opacity=x;st.style.transform=`rotate(-5deg) scale(${1.6-.6*E(x)})`}
+ root.querySelectorAll('.bl').forEach((e,k)=>{let k2=k<5,t0=k2?.5+k*.1:wt(s,'sillage')-s.t+.1+(k-5)*.1,m=e.querySelector('em');m.style.width=+m.dataset.w*E((u-t0)/.9)+'px'});
+ let im=$('#im');if(im){let [a,z]=SRC[s.id],sp=s.id=='outro'?.36:V,f=Math.round((a+u*sp)*30)+1;f=Math.min(f,s.id=='outro'?1398:a<9?258:1296);im.style.transform=`scale(${z+u*.004})`;im.src='src/'+String(f).padStart(5,'0')+'.jpg';await im.decode()}
+ let c=s.ch.findLast(c=>c[0][1]-.05<=t);cap.innerHTML='';if(c&&t<c[c.length-1][2]+.5){let w=c.findLastIndex(x=>x[1]-.03<=t);cap.innerHTML=c.map((x,i)=>`<span class="${i==Math.max(0,w)?'on':''}">${x[0].replace(/[.,]$/,'')}</span>`).join('');let sc=Math.min(1,1000/[...cap.children].reduce((a,e)=>a+e.offsetWidth+8,0));cap.style.transform=`scale(${sc*(.9+.1*E((t-c[0][1]+.05)/.12))})`}
+};
+</script>
