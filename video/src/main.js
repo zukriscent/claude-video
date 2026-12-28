@@ -99,8 +99,8 @@ function draw(t){
  bursts.forEach(b=>{const a=t-b.t;if(a<=0||a>b.l)return;const s=state(b.t);const y0=960-SRC(s,b.ph)*100,d=(1-Math.exp(-a*3))/3*1.9;pd(540+b.vx*d,y0+b.vy*d+70*a*a,b.r,(1-a/b.l)*1)});X.restore();
  // text
  labels.forEach(([n,x,y,a])=>text(n,960-y*100+10,MO(600,33),'#fff',a,.6,540+x*102,.8));
- const h=io(t,.12,.42,2.2,2.6),rise=k=>(1-k)*16;text('Apa ada dalam',288+rise(h),MO(600,46),WH,h,1);text('Absolu Aventus?',400+rise(h),CG(116),GO,h,3);
- [['01','OPENING','Kesan pertama lepas spray',T.open-.15,T.heart-.35],['02','HEART','Keluar bila ia mula kering',T.heart+.05,T.base-.3],['03','BASE','Yang tinggal paling lama',T.base+.05,T.fin-.25]].forEach(([n,a,b,t0,t1])=>{const k=io(t,t0,t0+.35,t1,t1+.3);text(n,238+rise(k),MO(600,32),GO,k,8);text(a,350+rise(k),CG(110),GO,k,12);text(b,420+rise(k),MO(500,37),WH,k,.8)});
+ const h=io(t,.12,.42,2.2,2.6),rise=k=>(1-k)*16;text("What's inside",288+rise(h),MO(600,46),WH,h,1);text('Absolu Aventus?',400+rise(h),CG(116),GO,h,3);
+ [['01','OPENING','The first impression after you spray',T.open-.15,T.heart-.35],['02','HEART','Unfolds as it dries down',T.heart+.05,T.base-.3],['03','BASE','What lingers the longest',T.base+.05,T.fin-.25]].forEach(([n,a,b,t0,t1])=>{const k=io(t,t0,t0+.35,t1,t1+.3);text(n,238+rise(k),MO(600,32),GO,k,8);text(a,350+rise(k),CG(110),GO,k,12);text(b,420+rise(k),MO(500,37),WH,k,.8)});
  {const k=io(t,T.fin+.35,T.fin+.75,T.asm-.05,T.asm+.3);text('Absolu Aventus',330+rise(k),CG(116),GO,k,3);text('Opening  ·  Heart  ·  Base',402+rise(k),MO(500,36),WH,k,1.5)}
  {const k=E(t,T.cta,T.cta+.4);text('ZZSCENT',271+rise(k),'700 98px Cinzel','#EDD7A1',k,5);text('Absolu Aventus decant',354+rise(k),MO(500,39),WH,k,2);text('5ml / 10ml',405+rise(k),MO(500,39),WH,k,2)}
  // watermark: faint tiled + drifting mark over product
